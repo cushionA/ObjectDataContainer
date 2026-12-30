@@ -3,6 +3,8 @@
     "rootNamespace": "ODC.Tests",
     "references": [
         "ODC.ContainerPack.Runtime",
+        "Unity.Collections",
+        "Unity.Burst",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "Unity.PerformanceTesting"
@@ -12,6 +14,7 @@
     "allowUnsafeCode": true,
     "overrideReferences": true,
     "precompiledReferences": [
+        "ToolAttribute.dll",
         "nunit.framework.dll"
     ],
     "autoReferenced": false,
