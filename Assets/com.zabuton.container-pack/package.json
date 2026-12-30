@@ -1,6 +1,6 @@
 {
   "name": "com.zabuton.container-pack",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "displayName": "Zabuton Container Pack",
   "description": "High-performance data containers with Source Generator support for Unity. Provides runtime utility containers (spatial hash, ring buffer, cooldown, timed data, priority pool, state map, component cache, group) and auto-generated struct/class containers via ODC attributes.",
   "unity": "6000.0",

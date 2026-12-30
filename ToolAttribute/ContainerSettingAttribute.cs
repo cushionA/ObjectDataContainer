@@ -23,6 +23,9 @@ namespace ODC.Attributes
         /// </summary>
         public Type[] ClassType { get; }
 
+        /// <summary>独自の整数キーだけを使う場合は false を指定する。</summary>
+        public bool GenerateGameObjectAccessors { get; set; } = true;
+
         /// <summary>
         /// コンテナの設定を指定します。
         /// structTypeとclassTypeの少なくとも一方を指定する必要があります。
@@ -97,10 +100,10 @@ namespace ODC.Attributes
 
         public InitialCapacityAttribute(int capacity)
         {
-            if (capacity <= 0 || capacity > 10000)
+            if (capacity <= 0)
             {
                 throw new ArgumentOutOfRangeException(nameof(capacity),
-                    "容量は1～10000の範囲で指定してください。");
+                    "容量は正の整数で指定してください。");
             }
             Capacity = capacity;
         }
