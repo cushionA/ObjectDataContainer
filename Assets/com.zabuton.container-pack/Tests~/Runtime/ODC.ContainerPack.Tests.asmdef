@@ -4,6 +4,7 @@
     "references": [
         "ODC.ContainerPack.Runtime",
         "Unity.Collections",
+        "Unity.Burst",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "Unity.PerformanceTesting"

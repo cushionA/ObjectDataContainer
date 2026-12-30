@@ -132,7 +132,7 @@ namespace ToolCodeGenerator.GenContainer
             string getMethods = GenerateGetMethods(structTypes, classTypes, generateGameObjectAccessors, disableReadOnlyView);
             string utilityMethods = GenerateUtilityMethods(structTypes, classTypes, generateGameObjectAccessors);
             string internalMethods = GenerateInternalMethods(structTypes, classTypes.Length);
-            string disposeMethod = GenerateDisposeMethod();
+            string disposeMethod = GenerateDisposeMethod(structTypes, classTypes);
             string forEachMethod = forEachGenerate ? GenerateForEachMethod(structTypes, classTypes) : "";
 
             // 名前空間の開始と終了
@@ -878,6 +878,7 @@ using UnityEngine;
         [Unity.Burst.BurstCompile]
         public bool TryGetIndexByHash(int hashCode, out int index)
         {
+            if (this._isDisposed) { throw new ObjectDisposedException(GetType().Name); }
             int bucketIndex = this.GetBucketIndex(hashCode);
             int entryIndex = this._buckets[bucketIndex];
 
@@ -1133,9 +1134,14 @@ using UnityEngine;
         /// リソース解放メソッドのコードを生成します
         /// </summary>
         /// <returns>リソース解放メソッドのコード</returns>
-        static string GenerateDisposeMethod()
+        static string GenerateDisposeMethod(INamedTypeSymbol[] structTypes, INamedTypeSymbol[] classTypes)
         {
-            return """
+            string releaseColumns = string.Join("\n", structTypes.Select(type =>
+                $"            this._{ToCamelCase(type.Name)} = default;")
+                .Concat(classTypes.Select(type =>
+                $"            this._{ToCamelCase(type.Name)}s = Array.Empty<{type.ToDisplayString()}?>();")));
+
+            return $$"""
 
         #region リソース解放
 
@@ -1149,14 +1155,20 @@ using UnityEngine;
                 return;
             }
 
+            // エントリと構造体列は同じ領域を借りている。解放する前に全ビューを切り離す。
+            this._isDisposed = true;
+            this._count = 0;
+            this._entries = default;
+{{releaseColumns}}
+            this._buckets = Array.Empty<int>();
+            this._hashCodes = Array.Empty<int>();
+            this._freeEntry.Clear();
+            this._freeEntry.TrimExcess();
             if ( this._bulkMemory != null )
             {
                 UnsafeUtility.Free(this._bulkMemory, this._allocator);
                 this._bulkMemory = null;
             }
-
-
-            this._isDisposed = true;
         }
 
         #endregion

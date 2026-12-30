@@ -80,6 +80,24 @@ namespace ODC.Tests
         }
 
         [Test]
+        public void Dispose_InvalidatesNativeViewsAndRejectsHashAccess()
+        {
+            using LargeRows rows = new LargeRows(2);
+            rows.AddByHash(7, new LargeRow { Value = 42 }, new RowOwner());
+            Assert.IsTrue(rows.ContainsKeyByHash(7));
+            rows.Dispose();
+            rows.Dispose();
+
+            Assert.AreEqual(0, rows.Count);
+            Assert.AreEqual(0, rows.GetLargeRowReadOnly().Length);
+            Assert.IsFalse(rows.TryGetLargeRowByIndex(0, out _));
+            Assert.IsFalse(rows.TryGetRowOwnerByIndex(0, out _));
+            Assert.Throws<ObjectDisposedException>(() => rows.ContainsKeyByHash(7));
+            Assert.Throws<ObjectDisposedException>(() => rows.AddByHash(8, default, null));
+            Assert.Throws<ObjectDisposedException>(() => rows.RemoveByHash(7));
+        }
+
+        [Test]
         public void Entries_ReuseCollisionsAtCapacityAcrossClearAndSwapBack()
         {
             using Owners owners = new Owners(3);
